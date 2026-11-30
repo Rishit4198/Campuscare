@@ -1,0 +1,653 @@
+<title>CampusCare</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: navy app bar + role tabs over a main column with a quiet aside; one column on phones. */
+:root{
+  --bg:#F2F5F9; --surface:#FFFFFF; --surface2:#E9EEF5; --ink:#14213A; --muted:#566480; --line:#D3DAE6;
+  --brand:#1B2F52; --on-brand:#FFFFFF; --accent:#1D62B0; --accent-ink:#FFFFFF; --accent-soft:#DDE9F8;
+  --danger:#B3261E; --danger-soft:#FBE3E0; --warn-soft:#FDF0D0; --warn-ink:#6B4700; --ok:#1E6A2F;
+  --st-sub-bg:#E6EAF2; --st-sub-fg:#3D4A63; --st-asg-bg:#DCEBFB; --st-asg-fg:#1B4F8F;
+  --st-prg-bg:#FCEFD2; --st-prg-fg:#7A5200; --st-res-bg:#D8F0EC; --st-res-fg:#0E5C52;
+  --st-ver-bg:#DCF2DF; --st-ver-fg:#1E6A2F; --st-reo-bg:#FBDDD8; --st-reo-fg:#8F2A1B;
+  --sans:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  --shadow:0 1px 2px rgba(20,33,58,.06),0 4px 14px rgba(20,33,58,.06);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0D1524; --surface:#15203A; --surface2:#1B2947; --ink:#E7ECF6; --muted:#9BA9C4; --line:#2A3A5E;
+  --brand:#0A111E; --accent:#6EA8F0; --accent-ink:#0B1322; --accent-soft:#1D3257;
+  --danger:#F28B82; --danger-soft:#4A1F1B; --warn-soft:#3F3210; --warn-ink:#F2CE7A; --ok:#98DCA6;
+  --st-sub-bg:#25314C; --st-sub-fg:#B8C4DC; --st-asg-bg:#1B3A66; --st-asg-fg:#A9CCF7;
+  --st-prg-bg:#4A3A10; --st-prg-fg:#F2CE7A; --st-res-bg:#123F3A; --st-res-fg:#8FD9CC;
+  --st-ver-bg:#173B22; --st-ver-fg:#98DCA6; --st-reo-bg:#512019; --st-reo-fg:#F4A99B;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0D1524; --surface:#15203A; --surface2:#1B2947; --ink:#E7ECF6; --muted:#9BA9C4; --line:#2A3A5E;
+  --brand:#0A111E; --accent:#6EA8F0; --accent-ink:#0B1322; --accent-soft:#1D3257;
+  --danger:#F28B82; --danger-soft:#4A1F1B; --warn-soft:#3F3210; --warn-ink:#F2CE7A; --ok:#98DCA6;
+  --st-sub-bg:#25314C; --st-sub-fg:#B8C4DC; --st-asg-bg:#1B3A66; --st-asg-fg:#A9CCF7;
+  --st-prg-bg:#4A3A10; --st-prg-fg:#F2CE7A; --st-res-bg:#123F3A; --st-res-fg:#8FD9CC;
+  --st-ver-bg:#173B22; --st-ver-fg:#98DCA6; --st-reo-bg:#512019; --st-reo-fg:#F4A99B;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25); color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);min-height:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--brand);z-index:30}
+h1,h2,h3{margin:0;line-height:1.25;text-wrap:balance;font-weight:600}
+h1{font-size:1.6rem} h2{font-size:1.15rem} h3{font-size:.98rem}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.mono{font-family:var(--mono);font-weight:500;font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)} .small{font-size:.86rem}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+[hidden]{display:none!important}
+
+/* app bar */
+.bar{background:var(--brand);color:var(--on-brand);position:sticky;top:env(safe-area-inset-top,0px);z-index:20}
+.bar .wrap{display:flex;align-items:center;gap:12px;min-height:56px;flex-wrap:wrap;padding-block:8px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:1.08rem;letter-spacing:.01em;margin-right:auto}
+.brand svg{flex:none}
+.bar .who{font-size:.86rem;opacity:.92;text-align:right;line-height:1.25}
+.bar .who b{display:block;font-weight:600}
+.iconbtn{background:transparent;border:1px solid rgba(255,255,255,.28);color:var(--on-brand);border-radius:8px;padding:6px 10px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;position:relative}
+.iconbtn:hover{background:rgba(255,255,255,.1)}
+.badge{background:#F5B73B;color:#2B1D00;border-radius:10px;font-size:.72rem;font-weight:600;padding:0 6px;min-width:18px;text-align:center}
+.tabs{background:var(--surface);border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:4px;overflow-x:auto}
+.tab{background:none;border:0;border-bottom:3px solid transparent;padding:12px 14px;cursor:pointer;color:var(--muted);font-weight:500;white-space:nowrap}
+.tab[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent)}
+.tab:hover{color:var(--ink)}
+.notes{position:absolute;right:0;top:calc(100% + 8px);width:min(340px,86vw);background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);text-align:left;z-index:40;padding:6px}
+.notes .n{padding:10px;border-radius:8px;font-size:.88rem;display:block;width:100%;background:none;border:0;text-align:left;cursor:pointer}
+.notes .n:hover{background:var(--surface2)} .notes .n.unread{font-weight:600}
+.notes .n small{display:block;color:var(--muted);font-weight:400}
+
+/* page */
+main{padding-block:24px 40px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}
+.stack{display:grid;gap:16px;min-width:0}
+.pagehead{display:flex;gap:12px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}
+.pagehead p{color:var(--muted);margin-top:4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;min-width:0}
+.card.flat{box-shadow:none} .card.raise{box-shadow:var(--shadow)}
+.card h2,.card h3{margin-bottom:8px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 16px;cursor:pointer;font-weight:500}
+.btn:hover{background:var(--surface2)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.danger{color:var(--danger);border-color:var(--danger)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap}
+.linkbtn{background:none;border:0;color:var(--accent);cursor:pointer;padding:0;text-decoration:underline;font-size:inherit}
+
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:2px 10px 2px 8px;font-size:.8rem;font-weight:600;white-space:nowrap}
+.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.st-Submitted{background:var(--st-sub-bg);color:var(--st-sub-fg)}
+.st-Assigned{background:var(--st-asg-bg);color:var(--st-asg-fg)}
+.st-In-progress{background:var(--st-prg-bg);color:var(--st-prg-fg)}
+.st-Resolved{background:var(--st-res-bg);color:var(--st-res-fg)}
+.st-Verified{background:var(--st-ver-bg);color:var(--st-ver-fg)}
+.st-Reopened{background:var(--st-reo-bg);color:var(--st-reo-fg)}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:.76rem;font-weight:600;border-radius:6px;padding:1px 8px;background:var(--surface2);color:var(--muted)}
+.tag.urgent{background:var(--danger-soft);color:var(--danger)}
+.tag.restricted{background:var(--accent-soft);color:var(--accent)}
+
+.banner{border-radius:10px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;background:var(--accent-soft)}
+.banner.warn{background:var(--warn-soft);color:var(--warn-ink)}
+.banner.danger{background:var(--danger-soft);color:var(--danger)}
+.banner b{font-weight:600}
+.banner .btn{margin-left:auto;flex:none}
+
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.tile b{display:block;font-size:1.6rem;line-height:1.2;font-variant-numeric:tabular-nums}
+.tile span{font-size:.84rem;color:var(--muted)}
+
+.list{display:grid;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:13px 16px;border:0;border-top:1px solid var(--line);background:none;text-align:left;cursor:pointer;width:100%}
+.row:first-child{border-top:0}
+.row:hover{background:var(--surface2)}
+.row .t{min-width:0}
+.row .t b{font-weight:600}
+.row .t div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .r{display:grid;justify-items:end;gap:2px}
+.empty{padding:28px 16px;text-align:center;color:var(--muted);background:var(--surface)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.f{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 13px;cursor:pointer;font-size:.88rem}
+.f[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* forms */
+.field{display:grid;gap:6px;margin-bottom:16px}
+.field>label,.field>.lbl,legend{font-weight:600;font-size:.92rem}
+fieldset{border:0;padding:0;margin:0 0 16px;min-width:0}
+input[type=text],select,textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+textarea{min-height:110px;resize:vertical}
+input[aria-invalid="true"],select[aria-invalid="true"],textarea[aria-invalid="true"]{border-color:var(--danger)}
+.err{color:var(--danger);font-size:.86rem;min-height:0}
+.hint{color:var(--muted);font-size:.86rem}
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.catcard{display:grid;gap:2px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:12px;cursor:pointer;position:relative}
+.catcard input{position:absolute;opacity:0}
+.catcard b{font-weight:600} .catcard span{font-size:.84rem;color:var(--muted)}
+.catcard.sel{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.catcard:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.catcard:has(input:disabled){opacity:.55;cursor:not-allowed}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg label{padding:7px 14px;cursor:pointer;background:var(--bg);font-weight:500;font-size:.92rem}
+.seg input{position:absolute;opacity:0}
+.seg label:has(input:checked){background:var(--accent);color:var(--accent-ink)}
+.seg label:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:-2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:500}
+.check input{margin-top:5px}
+
+/* case */
+dl.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px 18px;margin:0}
+dl.meta dt{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+dl.meta dd{margin:2px 0 0;font-weight:500;overflow-wrap:anywhere}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:0}
+.steps li{display:grid;justify-items:center;gap:6px;font-size:.8rem;color:var(--muted);text-align:center;position:relative}
+.steps li::before{content:"";position:absolute;top:10px;left:-50%;width:100%;height:2px;background:var(--line)}
+.steps li:first-child::before{display:none}
+.steps .dot{width:22px;height:22px;border-radius:50%;background:var(--surface);border:2px solid var(--line);position:relative;z-index:1}
+.steps li.done{color:var(--ink)} .steps li.done::before{background:var(--accent)}
+.steps li.done .dot{background:var(--accent);border-color:var(--accent)}
+.steps li.cur{color:var(--ink);font-weight:600} .steps li.cur::before{background:var(--accent)}
+.steps li.cur .dot{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.tl{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.tl li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding-bottom:16px;position:relative}
+.tl li::before{content:"";position:absolute;left:5px;top:16px;bottom:0;width:2px;background:var(--line)}
+.tl li:last-child::before{display:none}
+.tl .pt{width:12px;height:12px;border-radius:50%;background:var(--accent);margin-top:5px}
+.tl .note{margin-top:4px;background:var(--surface2);border-radius:8px;padding:8px 10px;font-size:.9rem}
+.quote{background:var(--bg);border-left:3px solid var(--line);padding:10px 14px;border-radius:0 8px 8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* admin */
+.bars{display:grid;gap:10px}
+.bar-row{display:grid;grid-template-columns:130px minmax(0,1fr) 56px;gap:10px;align-items:center;font-size:.9rem}
+.track{height:12px;background:var(--surface2);border-radius:6px;overflow:hidden}
+.fill{height:100%;background:var(--accent);border-radius:6px}
+.stack-bar{display:flex;height:16px;border-radius:8px;overflow:hidden;background:var(--surface2)}
+.legend{display:flex;gap:6px 14px;flex-wrap:wrap;margin-top:10px;font-size:.86rem}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th{text-align:left;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.switch{display:inline-flex;align-items:center;gap:8px}
+
+/* login */
+.hero{padding-block:36px 8px}
+.hero h1{font-size:clamp(1.7rem,4vw,2.4rem);max-width:20ch}
+.hero p{max-width:58ch;margin-top:10px;color:var(--muted);font-size:1.02rem}
+.acct{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;text-align:left;padding:12px 14px;border:1px solid var(--line);background:var(--surface);border-radius:10px;cursor:pointer;width:100%}
+.acct:hover{border-color:var(--accent)}
+.acct:disabled{opacity:.55;cursor:not-allowed}
+.acct span{color:var(--muted);font-size:.86rem}
+.accts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.grp{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;margin:18px 0 8px}
+
+footer{border-top:1px solid var(--line);padding-block:18px 28px;color:var(--muted);font-size:.86rem}
+footer .wrap{display:flex;gap:8px 20px;flex-wrap:wrap;justify-content:space-between}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:max(20px,env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:60;max-width:90vw;box-shadow:var(--shadow)}
+.toast.err{background:var(--danger);color:#fff}
+.overlay{position:fixed;inset:0;background:rgba(8,14,26,.55);z-index:50;display:grid;place-items:center;padding:16px}
+.sheet{background:var(--surface);border:1px solid var(--line);border-radius:14px;max-width:760px;width:100%;max-height:88vh;overflow:auto;padding:20px}
+.big-id{font-size:1.9rem;letter-spacing:.02em}
+
+@media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){
+  .two{grid-template-columns:1fr}
+  .row{grid-template-columns:minmax(0,1fr) auto}
+  .row .id{grid-column:1/-1}
+  .bar-row{grid-template-columns:116px minmax(0,1fr) 36px}
+  .steps li{font-size:.7rem}
+  .bar .who{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div id="app"></div>
+<div id="layer"></div>
+
+<script>
+/* ---------- constants taken from the CampusCare manual ---------- */
+const CATS={
+  general:{label:'General',sensitive:false,blurb:'Classrooms, laboratories, electricity, Wi-Fi, cleanliness, transport'},
+  hostel:{label:'Hostel',sensitive:false,blurb:'Rooms, mess, water, bathrooms, maintenance'},
+  faculty:{label:'Faculty',sensitive:true,team:'Grievance Committee',blurb:'Academic or conduct concerns about a faculty member'},
+  ragging:{label:'Anti-ragging',sensitive:true,team:'Anti-ragging Committee',blurb:'Bullying, coercion, intimidation or other suspected ragging'}
+};
+let ROUTING={general:'Maintenance',hostel:'Warden'};            // admin can edit routine rules only
+const TEAMS={Maintenance:'Maintenance office',Warden:"Warden's office",'Grievance Committee':'Grievance committee','Anti-ragging Committee':'Anti-ragging committee'};
+const team=cat=>CATS[cat].sensitive?CATS[cat].team:ROUTING[cat];
+const STEPS=['Submitted','Assigned','In progress','Resolved','Verified'];
+const LEGAL={Submitted:['Assigned'],Assigned:['In progress'],'In progress':['Resolved'],Resolved:['Verified','Reopened'],Reopened:['Assigned']};
+const ROLE={student:'Student',staff:'Staff',warden:'Warden',committee:'Committee member',admin:'Administrator'};
+const OTHERS={x1:'Student (other)',x2:'Student (other)',x3:'Student (other)',x4:'Student (other)'};
+
+/* ---------- demo state (in memory only) ---------- */
+let USERS,cases,audit,notes,ROUTING0=JSON.stringify(ROUTING);
+const S={user:null,view:'home',caseId:null,filter:'all',showNotes:false,spec:false,toast:null,lastId:null};
+const HR=3600e3;
+
+function seed(){
+  const now=Date.now(), ago=h=>now-h*HR;
+  USERS=[
+    {id:'u1',name:'Aarav Mehta',surname:'Mehta',role:'student',type:'Hosteller',sub:'B.Tech CSE, year 3 · Hostel Block A',on:true},
+    {id:'u2',name:'Diya Sharma',surname:'Sharma',role:'student',type:'Day scholar',sub:'B.Tech ECE, year 2',on:true},
+    {id:'u3',name:'R. Kulkarni',surname:'Kulkarni',role:'warden',dept:'Warden',sub:"Hostel warden, blocks A to D",on:true},
+    {id:'u4',name:'S. Iyer',surname:'Iyer',role:'staff',dept:'Maintenance',sub:'Maintenance office',on:true},
+    {id:'u5',name:'Dr. P. Nair',surname:'Nair',role:'committee',dept:'Grievance Committee',sub:'Grievance committee',on:true},
+    {id:'u6',name:'Dr. M. Rao',surname:'Rao',role:'committee',dept:'Grievance Committee',sub:'Grievance committee',on:true},
+    {id:'u7',name:'Prof. A. Khan',surname:'Khan',role:'committee',dept:'Anti-ragging Committee',sub:'Anti-ragging committee',on:true},
+    {id:'u8',name:'N. Verma',surname:'Verma',role:'admin',sub:'College administration',on:true}
+  ];
+  const official=d=>USERS.find(u=>u.dept===d).id;
+  const C=(n,rep,cat,loc,desc,start,final,o={})=>{
+    const chain=STEPS.slice(0,STEPS.indexOf(final)+1), dept=CATS[cat].sensitive?CATS[cat].team:ROUTING[cat];
+    const span=start*0.92, h=[];
+    chain.forEach((s,i)=>{
+      const actor=s==='Submitted'||s==='Verified'?rep:s==='Assigned'?'System':official(dept);
+      const note=s==='In progress'?'Work started.':s==='Resolved'?(o.rnote||'Marked resolved by the assigned team.'):'';
+      h.push({status:s,actor,ts:ago(start-span*i/Math.max(1,chain.length-1)*(i?1:0)-(i?0:0)),note});
+    });
+    // fix ordering: spread timestamps from start to ~start*0.08
+    h.forEach((e,i)=>e.ts=ago(start-(start*0.9)*(i/Math.max(1,chain.length-1))));
+    return {id:'CC-2026-'+String(n).padStart(4,'0'),reporterId:rep,category:cat,location:loc,description:desc,evidence:o.ev||[],
+      status:final,confidential:CATS[cat].sensitive,urgent:!!o.urgent,dept,accused:o.accused||'',excluded:o.excluded||[],reopened:o.reopened||0,created:ago(start),history:h};
+  };
+  cases=[
+    C(1,'u1','hostel','Hostel Block A — Room 214, second-floor bathrooms','Water supply to the second-floor bathrooms has been off since this morning. Taps and flush tanks are both dry.',30,'In progress'),
+    C(2,'u1','general','Library — first-floor reading area','Wi-Fi disconnects every few minutes in the first-floor reading area, so online journals cannot be opened.',100,'Resolved',{rnote:'Faulty access point replaced. Please confirm the connection is now stable.'}),
+    C(3,'u2','general','Laboratory — Lab 3','Two ceiling projectors in Lab 3 do not switch on, so practicals are running without the slides.',52,'Assigned'),
+    C(4,'u2','faculty','Classroom — Block C','Concern about how internal assessment marks were awarded and whether the published rubric was followed.',70,'Assigned',{accused:'Prof. Joshi'}),
+    C(5,'u1','ragging','Hostel — Common room','First-year students in the common room are being pressured to run errands and hand over money.',5,'Assigned',{urgent:true}),
+    C(6,'x1','general','Canteen','Tables and floor in the canteen are not cleaned between lunch batches.',300,'Verified'),
+    C(7,'x2','hostel','Hostel mess','Food is served cold in the evening and the serving counter runs out of vegetables early.',260,'Verified'),
+    C(8,'x1','general','Transport — Route 7','Bus on Route 7 has been arriving 25 minutes late for a week.',200,'Verified'),
+    C(9,'x3','hostel','Hostel Block C — Room 108','Two power sockets near the study desk have no supply.',40,'In progress'),
+    C(10,'x2','general','Classroom — Block B','Ceiling fans in two classrooms on the ground floor make a loud grinding noise.',20,'Assigned'),
+    C(11,'x1','general','Seminar hall','Air conditioning in the seminar hall is not cooling during afternoon sessions.',60,'Resolved',{rnote:'Compressor serviced and gas refilled.'}),
+    C(12,'x3','faculty','Laboratory','Concern about unequal access to lab equipment between student groups.',400,'Verified'),
+    C(13,'x4','ragging','Hostel — Block B','Report of intimidation of juniors in the corridor after lights out.',500,'Verified'),
+    C(14,'x4','hostel','Hostel Block B — Laundry room','Two of the four washing machines are out of order.',90,'Assigned')
+  ];
+  cases.find(c=>c.id==='CC-2026-0006').reopened=1;
+  audit=[];notes=[];
+  cases.forEach(c=>c.history.forEach(h=>audit.push({ts:h.ts,actor:h.actor==='System'?'System':(nameOf(h.actor)),event:'Status → '+h.status,caseId:c.id})));
+  audit.sort((a,b)=>b.ts-a.ts);
+  notes.push({id:1,userId:'u1',ts:ago(6),text:'CC-2026-0002 is now Resolved. Please verify the fix.',caseId:'CC-2026-0002',read:false});
+  notes.push({id:2,userId:'u1',ts:ago(20),text:'CC-2026-0001 is now In progress.',caseId:'CC-2026-0001',read:true});
+  notes.push({id:3,userId:'u3',ts:ago(30),text:'New case CC-2026-0001 assigned to your queue.',caseId:'CC-2026-0001',read:true});
+  notes.push({id:4,userId:'u7',ts:ago(5),text:'New restricted case CC-2026-0005 assigned. Flagged urgent.',caseId:'CC-2026-0005',read:false});
+  notes.push({id:5,userId:'u5',ts:ago(70),text:'New restricted case CC-2026-0004 assigned.',caseId:'CC-2026-0004',read:true});
+  notes.push({id:6,userId:'u6',ts:ago(70),text:'New restricted case CC-2026-0004 assigned.',caseId:'CC-2026-0004',read:true});
+}
+const nameOf=id=>{const u=USERS&&USERS.find(x=>x.id===id);return u?u.name:(OTHERS[id]||id)};
+const byId=id=>cases.find(c=>c.id===id);
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=t=>new Date(t).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+const ago=t=>{const h=(Date.now()-t)/HR;if(h<1)return 'just now';if(h<24)return Math.round(h)+' h ago';return Math.round(h/24)+' d ago'};
+const cls=s=>'st-'+s.replace(' ','-');
+const chip=s=>`<span class="chip ${cls(s)}">${esc(s)}</span>`;
+const IC={
+  lock:'<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg>',
+  flag:'<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14V2.5M4 3h8l-1.5 3L12 9H4"/></svg>',
+  bell:'<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11V7a4 4 0 118 0v4l1 1.5H3L4 11zM6.5 14a1.5 1.5 0 003 0"/></svg>',
+  chev:'<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>',
+  mark:'<svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#6EA8F0"/><path d="M8 14.5l4 4 8-9" fill="none" stroke="#0B1322" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+};
+const U=()=>S.user;
+const isOfficial=u=>u&&(u.role==='staff'||u.role==='warden'||u.role==='committee');
+function canView(u,c){
+  if(!u)return false;
+  if(u.role==='student')return c.reporterId===u.id;
+  if(u.role==='admin')return false;
+  return c.dept===u.dept&&!c.excluded.includes(u.id);
+}
+function log(event,caseId,actor){const a=actor||U();audit.unshift({ts:Date.now(),actor:a?a.name:'System',event,caseId:caseId||'—'})}
+function notify(userId,text,caseId){notes.push({id:notes.length+1,userId,ts:Date.now(),text,caseId,read:false})}
+function toast(msg,err){S.toast={msg,err};render();clearTimeout(toast.t);toast.t=setTimeout(()=>{S.toast=null;render()},3200)}
+
+/* ---------- workflow (state chart, Experiment 5) ---------- */
+function push(c,to,actorId,note){
+  c.status=to;c.history.push({status:to,actor:actorId,ts:Date.now(),note:note||''});
+  log('Status → '+to,c.id,actorId==='System'?{name:'System'}:USERS.find(u=>u.id===actorId));
+}
+function act(c,to,note){
+  const u=U();
+  if(!(LEGAL[c.status]||[]).includes(to))return toast('That change is not allowed from "'+c.status+'".',true);
+  const byOfficial=to==='In progress'||to==='Resolved', byStudent=to==='Verified'||to==='Reopened';
+  if(byOfficial&&!(isOfficial(u)&&canView(u,c))){log('Rejected update (not authorised)',c.id);return toast('You are not authorised to update this case.',true)}
+  if(byStudent&&!(u.role==='student'&&c.reporterId===u.id)){log('Rejected update (not authorised)',c.id);return toast('Only the person who reported this can verify it.',true)}
+  if(to==='Resolved'&&!note.trim())return toast('Add a short resolution note first.',true);
+  push(c,to,u.id,note.trim());
+  if(to==='Reopened'){
+    c.reopened++;push(c,'Assigned','System','Returned to the queue after the reporter reopened it.');
+    USERS.filter(x=>x.dept===c.dept&&!c.excluded.includes(x.id)).forEach(x=>notify(x.id,(c.confidential?'Restricted case ':'Case ')+c.id+' was reopened and is back in your queue.',c.id));
+  }
+  if(to!=='Reopened')notify(c.reporterId,c.id+' is now "'+to+'".'+(to==='Resolved'?' Please verify the fix.':''),c.id);
+  else notify(c.reporterId,c.id+' was reopened and returned to the queue.',c.id);
+  toast(to==='Verified'?'Thanks. The complaint is closed.':to==='Reopened'?'Reopened and sent back to the queue.':'Status updated to "'+to+'".');
+}
+function createCase(d){
+  const n=cases.length+1,id='CC-2026-'+String(n).padStart(4,'0'),u=U(),dept=team(d.cat);
+  const excluded=[];
+  if(d.cat==='faculty'&&d.accused.trim()){
+    USERS.filter(x=>x.dept===dept).forEach(x=>{if(d.accused.toLowerCase().includes(x.surname.toLowerCase()))excluded.push(x.id)});
+  }
+  const c={id,reporterId:u.id,category:d.cat,location:d.loc,description:d.desc,evidence:d.files,status:'Submitted',confidential:CATS[d.cat].sensitive,
+    urgent:d.cat==='ragging'&&d.urgent,dept,accused:d.accused.trim(),excluded,reopened:0,created:Date.now(),history:[]};
+  cases.push(c);push(c,'Submitted',u.id,'');push(c,'Assigned','System','');
+  if(excluded.length)log('Assignment rule applied: '+excluded.length+' member excluded',id,{name:'System'});
+  USERS.filter(x=>x.dept===dept&&!excluded.includes(x.id)).forEach(x=>notify(x.id,(c.confidential?'New restricted case ':'New case ')+id+' assigned'+(c.urgent?'. Flagged urgent.':' to your queue.'),id));
+  notify(u.id,'Complaint '+id+' received.',id);
+  return c;
+}
+
+/* ---------- navigation ---------- */
+function go(view,p){Object.assign(S,{view,showNotes:false},p||{});render();window.scrollTo(0,0)}
+function tabsFor(u){
+  if(u.role==='student')return [['home','My complaints'],['new','New complaint']];
+  if(u.role==='admin')return [['home','Overview'],['routing','Routing and access'],['audit','Audit log']];
+  return [['home',u.role==='committee'?'Restricted queue':'Case queue']];
+}
+
+/* ---------- views ---------- */
+function emergency(){return `<div class="card flat"><h3>In danger right now?</h3>
+  <p class="small">CampusCare is not for emergencies. Call first, then report here.</p>
+  <ul class="small" style="margin:10px 0 0;padding-left:18px;display:grid;gap:4px">
+  <li>Emergency services: <b class="mono">112</b></li>
+  <li>National anti-ragging helpline: <b class="mono">1800-180-5522</b></li>
+  <li>Campus security desk: <i>number to be supplied by the college</i></li></ul></div>`}
+
+function loginHTML(){
+  const grp=(t,list)=>`<div class="grp">${t}</div><div class="accts">${list.map(u=>`<button class="acct" data-act="login" data-id="${u.id}" ${u.on?'':'disabled'}><b>${esc(u.name)}</b><span>${u.on?esc(ROLE[u.role]):'Suspended'}</span><span style="grid-column:1/-1">${esc(u.sub)}</span></button>`).join('')}</div>`;
+  return `<header class="bar"><div class="wrap"><div class="brand">${IC.mark}CampusCare</div></div></header>
+  <main><div class="wrap">
+   <section class="hero"><h1>Report a campus problem and follow it until it is fixed.</h1>
+   <p>Day scholars and hostellers use one platform for infrastructure issues, hostel problems, faculty grievances and ragging concerns. Every complaint gets an ID, goes to the right office and keeps a visible history.</p></section>
+   <div class="grid" style="margin-top:12px"><div class="card raise">
+     <h2>Sign in</h2><p class="muted small">Prototype: pick a demo account. Passwords are not checked and every person and case here is fictional.</p>
+     ${grp('Students',USERS.filter(u=>u.role==='student'))}
+     ${grp('Officials',USERS.filter(u=>isOfficial(u)))}
+     ${grp('Administrator',USERS.filter(u=>u.role==='admin'))}
+     <p class="small muted" style="margin-top:18px">Suggested walk-through: sign in as Aarav and verify the fixed Wi-Fi case, then file a hostel complaint. Sign in as the warden to resolve it. Try a ragging report, then open it as Prof. Khan.</p>
+   </div><div class="stack">${emergency()}
+     <div class="card flat"><h3>Who sees what</h3><p class="small">Routine cases go to the responsible office. Faculty and anti-ragging cases bypass ordinary staff and reach only the authorised committee. Administrators see counts, never case details.</p></div></div></div>
+  </div></main>`;
+}
+
+function shell(inner){
+  const u=U(),unread=notes.filter(n=>n.userId===u.id&&!n.read).length;
+  const mine=notes.filter(n=>n.userId===u.id).sort((a,b)=>b.ts-a.ts).slice(0,6);
+  return `<header class="bar"><div class="wrap">
+    <div class="brand">${IC.mark}CampusCare</div>
+    <div class="who"><b>${esc(u.name)}</b>${esc(ROLE[u.role])}${u.dept?' · '+esc(TEAMS[u.dept]):''}</div>
+    <div style="position:relative"><button class="iconbtn" data-act="notes" aria-label="Notifications, ${unread} unread" aria-expanded="${S.showNotes}">${IC.bell}${unread?`<span class="badge">${unread}</span>`:''}</button>
+     ${S.showNotes?`<div class="notes" role="menu">${mine.length?mine.map(n=>`<button class="n ${n.read?'':'unread'}" data-act="opennote" data-nid="${n.id}" data-id="${esc(n.caseId)}">${esc(n.text)}<small>${ago(n.ts)}</small></button>`).join(''):'<div class="n muted">No notifications yet.</div>'}
+      <div class="n muted" style="font-size:.78rem;cursor:default">Messages carry only the ID and status, never case details.</div></div>`:''}</div>
+    <button class="iconbtn" data-act="logout">Sign out</button></div></header>
+  <nav class="tabs" aria-label="Sections"><div class="wrap">${tabsFor(u).map(([v,l])=>`<button class="tab" data-act="go" data-view="${v}" ${S.view===v||(S.view==='case'&&v==='home')||(S.view==='done'&&v==='new')?'aria-current="page"':''}>${l}</button>`).join('')}</div></nav>
+  <main><div class="wrap">${inner}</div></main>
+  <footer><div class="wrap"><span>Prototype with fictional demo data. Not a substitute for emergency assistance.</span><span><button class="linkbtn" data-act="spec">Requirements coverage</button> · <button class="linkbtn" data-act="reset">Reset demo data</button></span></div></footer>`;
+}
+
+function lookupBox(){return `<form id="lookup" class="card flat"><h3>Open a case by ID</h3>
+  <p class="small muted" style="margin-bottom:10px">Try an ID that is not yours. Access is checked on every request and refusals are logged.</p>
+  <div class="btnrow" style="flex-wrap:nowrap"><label class="sr" for="lk">Complaint ID</label><input id="lk" type="text" placeholder="CC-2026-0006" autocomplete="off"><button class="btn">Open</button></div></form>`}
+
+function rowHTML(c,forOfficial){
+  const loc=esc(c.location);
+  return `<button class="row" data-act="open" data-id="${c.id}">
+   <span class="mono id small muted">${c.id}</span>
+   <span class="t"><div><b>${CATS[c.category].label}</b> · ${forOfficial&&c.confidential?'Details restricted. Open to read.':loc}</div>
+     <div class="small muted">${c.urgent&&isOfficial(U())?'<span class="tag urgent">'+IC.flag+' Needs human review</span> ':''}${c.confidential?'<span class="tag restricted">'+IC.lock+' Restricted</span> ':''}${c.reopened?'<span class="tag">Reopened '+c.reopened+'×</span> ':''}Updated ${ago(c.history[c.history.length-1].ts)}</div></span>
+   <span class="r">${chip(c.status)}<span style="color:var(--muted)">${IC.chev}</span></span></button>`;
+}
+
+function studentHome(){
+  const u=U(),mine=cases.filter(c=>c.reporterId===u.id).sort((a,b)=>b.created-a.created);
+  const wait=mine.filter(c=>c.status==='Resolved'),open=mine.filter(c=>c.status!=='Verified').length;
+  return `<div class="pagehead"><div><h1>Hello, ${esc(u.name.split(' ')[0])}</h1><p>${esc(u.type)} · ${esc(u.sub)}</p></div><button class="btn primary" data-act="go" data-view="new">New complaint</button></div>
+  <div class="grid"><div class="stack">
+   ${wait.map(c=>`<div class="banner warn"><div><b>${c.id} is marked resolved.</b><br>Please check it and confirm the fix or reopen the case.</div><button class="btn" data-act="open" data-id="${c.id}">Verify</button></div>`).join('')}
+   <div class="tiles"><div class="tile"><b>${open}</b><span>Open</span></div><div class="tile"><b>${wait.length}</b><span>Awaiting your check</span></div><div class="tile"><b>${mine.length-open}</b><span>Closed</span></div></div>
+   <div><h2 style="margin-bottom:10px">My complaints</h2><div class="list">${mine.length?mine.map(c=>rowHTML(c,false)).join(''):'<div class="empty">You have not filed any complaints yet.</div>'}</div></div>
+  </div><div class="stack">${emergency()}${lookupBox()}</div></div>`;
+}
+
+function queueHome(){
+  const u=U(),all=cases.filter(c=>canView(u,c));
+  const F={all:['All',()=>true],new:['New',c=>c.status==='Assigned'],prog:['In progress',c=>c.status==='In progress'],res:['Awaiting student',c=>c.status==='Resolved'],done:['Closed',c=>c.status==='Verified']};
+  const f=F[S.filter]?S.filter:'all';
+  const list=all.filter(F[f][1]).sort((a,b)=>(b.urgent-a.urgent)||(a.created-b.created));
+  const open=all.filter(c=>c.status!=='Verified');
+  return `<div class="pagehead"><div><h1>${u.role==='committee'?'Restricted queue':'Case queue'}</h1><p>${esc(TEAMS[u.dept])} · ${esc(u.name)}</p></div></div>
+  ${u.role==='committee'?`<div class="banner" style="margin-bottom:16px">${IC.lock}<div><b>Restricted area.</b> Cases here are visible only to authorised committee members. Every status change and access is recorded.</div></div>`:''}
+  <div class="grid"><div class="stack">
+   ${open.filter(c=>c.urgent).map(c=>`<div class="banner danger"><div><b>${c.id} is flagged urgent.</b> The reporter asked for a person to review it as soon as possible.</div><button class="btn" data-act="open" data-id="${c.id}">Review</button></div>`).join('')}
+   <div class="tiles"><div class="tile"><b>${open.length}</b><span>Open cases</span></div><div class="tile"><b>${all.filter(c=>c.status==='Assigned').length}</b><span>New</span></div><div class="tile"><b>${all.filter(c=>c.status==='In progress').length}</b><span>In progress</span></div><div class="tile"><b>${all.filter(c=>c.status==='Resolved').length}</b><span>Awaiting student</span></div></div>
+   <div><div class="filters" role="group" aria-label="Filter">${Object.entries(F).map(([k,v])=>`<button class="f" data-act="filter" data-f="${k}" aria-pressed="${k===f}">${v[0]} (${all.filter(v[1]).length})</button>`).join('')}</div>
+   <div class="list">${list.length?list.map(c=>rowHTML(c,true)).join(''):'<div class="empty">No cases in this view.</div>'}</div></div>
+  </div><div class="stack">${lookupBox()}<div class="card flat"><h3>What you can see</h3><p class="small">Only cases assigned to ${esc(TEAMS[u.dept])}${u.role==='committee'?'. Cases that name you are never assigned to you':''}. Other teams' cases and other categories do not appear here.</p></div></div></div>`;
+}
+
+function stepper(c){
+  const i=STEPS.indexOf(c.status);
+  return `<ol class="steps" aria-label="Progress">${STEPS.map((s,k)=>`<li class="${k<i||(k===i&&c.status==='Verified')?'done':k===i?'cur':''}"><span class="dot"></span><span>${s}</span></li>`).join('')}</ol>`;
+}
+function actorLabel(h,c,u){
+  if(h.actor==='System')return 'CampusCare';
+  if(u.role==='student'){
+    if(h.actor===u.id)return 'You';
+    return c.confidential?'Authorised committee':TEAMS[c.dept];
+  }
+  return nameOf(h.actor)+(h.actor===c.reporterId?' (reporter)':'');
+}
+function caseView(){
+  const u=U(),c=byId(S.caseId);
+  if(!c||!canView(u,c))return `<div class="card"><h2>No access</h2><p class="muted">You cannot open this case. This request has been logged.</p><p style="margin-top:14px"><button class="btn" data-act="go" data-view="home">Back</button></p></div>`;
+  const stud=u.role==='student';
+  const act=(()=>{
+    if(stud){
+      if(c.status==='Resolved')return `<div class="card raise" style="border-color:var(--accent)"><h2>Is the problem fixed?</h2>
+        <p class="muted small" style="margin-bottom:12px">${c.confidential?'The committee has recorded a decision. Details stay restricted.':'The assigned team marked this resolved. Your answer closes the case or sends it back to the queue.'}</p>
+        <div class="field"><label for="note">If something is still wrong, say what (optional)</label><textarea id="note" style="min-height:70px"></textarea></div>
+        <div class="btnrow"><button class="btn primary" data-act="status" data-to="Verified">Yes, close it</button><button class="btn danger" data-act="status" data-to="Reopened">No, reopen it</button></div></div>`;
+      return '';
+    }
+    if(c.status==='Assigned')return `<div class="card raise"><h2>Take action</h2><div class="btnrow"><button class="btn primary" data-act="status" data-to="In progress">Start work</button></div></div>`;
+    if(c.status==='In progress')return `<div class="card raise"><h2>Take action</h2><div class="field"><label for="note">Resolution note (required)</label><textarea id="note" style="min-height:80px" placeholder="What was done?"></textarea><span class="hint">${c.confidential?'Committee decision. Students are not shown this text.':'The reporter will see this note.'}</span></div><div class="btnrow"><button class="btn primary" data-act="status" data-to="Resolved">Mark resolved</button></div></div>`;
+    if(c.status==='Resolved')return `<div class="banner">Waiting for the reporter to confirm. They can close the case or reopen it.</div>`;
+    return `<div class="banner">This case is closed.</div>`;
+  })();
+  const urgent=isOfficial(u)&&c.urgent?`<div class="banner danger"><div><b>Flagged urgent by the reporter.</b> A person must review this case. Automated routing never decides sensitive cases on its own.</div><button class="btn" data-act="reviewed">Mark reviewed</button></div>`:'';
+  const tl=c.history.slice().reverse().map(h=>`<li><span class="pt"></span><div><b>${esc(h.status)}</b> <span class="muted small">· ${esc(actorLabel(h,c,u))} · ${fmt(h.ts)}</span>${h.note&&(!stud||!c.confidential||h.actor===u.id)?`<div class="note">${esc(h.note)}</div>`:''}</div></li>`).join('');
+  return `<p style="margin-bottom:12px"><button class="linkbtn" data-act="go" data-view="home">← Back to ${stud?'my complaints':'the queue'}</button></p>
+  <div class="grid"><div class="stack">
+   <div class="card raise"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:16px"><div><div class="mono big-id">${c.id}</div><div class="muted small">${CATS[c.category].label} complaint</div></div><div>${chip(c.status)}</div></div>
+    ${stepper(c)}${c.reopened?`<p class="small muted" style="margin-top:10px;text-align:center">Reopened ${c.reopened} time${c.reopened>1?'s':''}</p>`:''}</div>
+   ${urgent}${act}
+   <div class="card"><h2>Report</h2><dl class="meta" style="margin-bottom:16px">
+     <div><dt>Location</dt><dd>${esc(c.location)}</dd></div>
+     <div><dt>Submitted</dt><dd>${fmt(c.created)}</dd></div>
+     <div><dt>Handled by</dt><dd>${c.confidential&&stud?'Authorised committee':esc(TEAMS[c.dept])}</dd></div>
+     ${!stud?`<div><dt>Reporter</dt><dd>${esc(nameOf(c.reporterId))}${USERS.find(x=>x.id===c.reporterId)?' · '+esc(USERS.find(x=>x.id===c.reporterId).type):''}</dd></div>`:''}
+     ${!stud&&c.accused?`<div><dt>Person concerned</dt><dd>${esc(c.accused)} <span class="tag">Not notified</span></dd></div>`:''}
+     </dl><div class="quote">${esc(c.description)}</div>
+     <p class="small muted" style="margin-top:12px">Evidence: ${c.evidence.length?c.evidence.map(esc).join(', '):'none attached'}</p></div>
+   <div class="card"><h2>History</h2><ul class="tl">${tl}</ul></div>
+  </div><div class="stack">
+   <div class="card flat"><h3>${c.confidential?'Restricted case':'Who can see this'}</h3><p class="small">${stud?(c.confidential?'Only authorised committee members can read this report. You see status updates without sensitive details.':'You and the '+esc(TEAMS[c.dept])+'. Administrators see counts only.'):'Access to this record is logged. Do not share it outside the committee or team.'}</p></div>${stud?emergency():''}</div></div>`;
+}
+
+function newHTML(){
+  const u=U();
+  return `<div class="pagehead"><div><h1>New complaint</h1><p>You will get an ID straight away and can follow progress from your dashboard.</p></div></div>
+  <div class="grid"><form id="newForm" class="card raise" novalidate>
+   <fieldset><legend>I am a</legend><div class="seg" style="margin-top:6px"><label><input type="radio" name="stype" value="Hosteller" ${u.type==='Hosteller'?'checked':''}>Hosteller</label><label><input type="radio" name="stype" value="Day scholar" ${u.type==='Day scholar'?'checked':''}>Day scholar</label></div></fieldset>
+   <fieldset><legend>Category</legend><div class="cats" style="margin-top:8px">${Object.entries(CATS).map(([k,v])=>`<label class="catcard"><input type="radio" name="cat" value="${k}"><b>${v.label}${v.sensitive?' · restricted':''}</b><span>${v.blurb}</span>${k==='hostel'?'<span id="hostelNote" hidden>Hostel complaints are for hostellers.</span>':''}</label>`).join('')}</div><div class="err" id="e-cat" role="alert"></div></fieldset>
+   <div class="two"><div class="field"><label for="loc">Location</label><select id="loc" name="loc"></select><div class="err" id="e-loc" role="alert"></div></div>
+   <div class="field"><label for="locd">Room, block or detail <span class="muted" style="font-weight:400">(optional)</span></label><input id="locd" name="locd" type="text" placeholder="e.g. Room 214"></div></div>
+   <div class="field"><label for="desc">What happened?</label><textarea id="desc" name="desc" placeholder="Describe the problem, when it started and who is affected."></textarea><div class="err" id="e-desc" role="alert"></div></div>
+   <div class="field" id="accusedF" hidden><label for="accused">Faculty member concerned <span class="muted" style="font-weight:400">(optional)</span></label><input id="accused" name="accused" type="text" placeholder="Name"><span class="hint">This person is never notified and cannot be assigned your case. Try "Nair" to see the grievance committee exclude a member.</span></div>
+   <div class="field" id="urgentF" hidden><label class="check"><input type="checkbox" id="urgent" name="urgent"><span>I feel unsafe right now. Flag this for immediate human review.<br><span class="hint" style="font-weight:400">If you are in danger, call 112 first.</span></span></label></div>
+   <div class="field"><label for="ev">Evidence <span class="muted" style="font-weight:400">(optional)</span></label><input id="ev" name="ev" type="file" multiple accept="image/*,.pdf"><span class="hint" id="evl">Photos or PDFs. Stored privately and visible only to the people handling the case. This prototype does not upload files.</span></div>
+   <div class="btnrow"><button class="btn primary" type="submit">Submit complaint</button><button class="btn" type="button" data-act="go" data-view="home">Cancel</button></div>
+  </form><div class="stack"><div class="card flat" id="privacy"></div>${emergency()}</div></div>`;
+}
+function locOptions(cat,type){
+  const campus=['Classroom','Laboratory','Library','Canteen','Transport','Wi-Fi or network','Other campus area'];
+  const host=['Hostel Block A','Hostel Block B','Hostel Block C','Hostel Block D','Hostel mess','Other hostel area'];
+  let l=cat==='hostel'?host:cat==='general'?campus:campus.concat(type==='Hosteller'?host:[]).concat(['Not applicable / prefer not to say']);
+  if(!cat)l=campus.concat(type==='Hosteller'?host:[]);
+  return '<option value="">Choose a location</option>'+l.map(x=>`<option>${x}</option>`).join('');
+}
+function privacyHTML(cat){
+  if(!cat)return '<h3>Who can read your report</h3><p class="small">Choose a category and this box will show exactly who gets it.</p>';
+  const c=CATS[cat];
+  if(!c.sensitive)return `<h3>Who can read your report</h3><p class="small">You and the <b>${esc(TEAMS[team(cat)])}</b>. Administrators see only counts by category and status.</p>`;
+  return `<h3>${IC.lock} Restricted category</h3><p class="small">Routed confidentially to the <b>${esc(TEAMS[c.team])}</b>. Ordinary staff dashboards never show it. ${cat==='faculty'?'The person named is not notified and is excluded from assignment.':'Urgent reports are flagged for a person to review; software never decides these cases alone.'} Notifications to you contain only the ID and status.</p>`;
+}
+function syncForm(){
+  const f=$('#newForm');if(!f)return;
+  const type=f.elements.stype.value,hs=f.querySelector('input[name=cat][value=hostel]');
+  hs.disabled=type==='Day scholar';$('#hostelNote').hidden=!hs.disabled;
+  if(hs.disabled&&hs.checked)hs.checked=false;
+  const cat=(f.querySelector('input[name=cat]:checked')||{}).value||'';
+  const sel=f.elements.loc,cur=sel.value;sel.innerHTML=locOptions(cat,type);
+  if([...sel.options].some(o=>o.value===cur))sel.value=cur;
+  $('#accusedF').hidden=cat!=='faculty';$('#urgentF').hidden=cat!=='ragging';
+  $('#privacy').innerHTML=privacyHTML(cat);
+  f.querySelectorAll('.catcard').forEach(l=>l.classList.toggle('sel',l.querySelector('input').checked));
+}
+function submitForm(){
+  const f=$('#newForm'),v=n=>f.elements[n].value.trim();
+  const cat=(f.querySelector('input[name=cat]:checked')||{}).value||'',loc=v('loc'),desc=v('desc');
+  const e={cat:cat?'':'Choose a category.',loc:loc?'':'Choose where this happened.',desc:desc.length>=15?'':(desc?'Add a little more detail (at least 15 characters).':'Describe what happened.')};
+  $('#e-cat').textContent=e.cat;$('#e-loc').textContent=e.loc;$('#e-desc').textContent=e.desc;
+  f.elements.loc.setAttribute('aria-invalid',!!e.loc);f.elements.desc.setAttribute('aria-invalid',!!e.desc);
+  if(e.cat||e.loc||e.desc){const first=f.querySelector('[aria-invalid="true"]')||$('#e-cat');first.scrollIntoView({block:'center'});return}
+  U().type=f.elements.stype.value;
+  const d=v('locd'),files=[...f.elements.ev.files].slice(0,3).map(x=>x.name);
+  const c=createCase({cat,loc:loc+(d?' — '+d:''),desc,accused:cat==='faculty'?v('accused'):'',urgent:cat==='ragging'&&f.elements.urgent.checked,files});
+  S.lastId=c.id;go('done');
+}
+function doneHTML(){
+  const c=byId(S.lastId);
+  return `<div class="card raise" style="max-width:640px;margin:0 auto;text-align:center;display:grid;gap:14px;justify-items:center">
+   <div class="chip st-Verified">Received</div><div><div class="muted small">Your complaint ID</div><div class="mono big-id">${c.id}</div></div>
+   <p>${c.confidential?'Your report was sent confidentially to the authorised committee. Only its members can read it.':'Your complaint was sent to the <b>'+esc(TEAMS[c.dept])+'</b>.'} You can follow progress under My complaints.</p>
+   ${c.urgent?'<div class="banner danger" style="text-align:left"><div><b>Flagged for urgent human review.</b> If you are in danger now, call 112 or the campus security desk.</div></div>':''}
+   <div class="btnrow"><button class="btn primary" data-act="open" data-id="${c.id}">Track this complaint</button><button class="btn" data-act="go" data-view="new">File another</button></div></div>`;
+}
+
+/* admin */
+function adminHome(){
+  const t=cases.length,ver=cases.filter(c=>c.status==='Verified'),open=t-ver.length;
+  const hrs=ver.map(c=>(c.history.find(h=>h.status==='Verified').ts-c.created)/HR);
+  const avg=hrs.length?Math.round(hrs.reduce((a,b)=>a+b,0)/hrs.length/24*10)/10:0;
+  const colors={Submitted:'--st-sub-fg',Assigned:'--st-asg-fg','In progress':'--st-prg-fg',Resolved:'--st-res-fg',Verified:'--st-ver-fg'};
+  const max=Math.max(...Object.keys(CATS).map(k=>cases.filter(c=>c.category===k).length));
+  return `<div class="pagehead"><div><h1>Overview</h1><p>Aggregate statistics only. Case details are not available to administrators.</p></div></div>
+  <div class="stack"><div class="tiles"><div class="tile"><b>${t}</b><span>Complaints filed</span></div><div class="tile"><b>${open}</b><span>Open</span></div><div class="tile"><b>${Math.round(ver.length/t*100)}%</b><span>Closed and verified</span></div><div class="tile"><b>${avg} d</b><span>Average time to close</span></div><div class="tile"><b>${cases.filter(c=>c.reopened).length}</b><span>Reopened at least once</span></div></div>
+  <div class="grid" style="gap:16px"><div class="card"><h2>By category</h2><div class="bars">${Object.entries(CATS).map(([k,v])=>{const n=cases.filter(c=>c.category===k).length,cl=cases.filter(c=>c.category===k&&c.status==='Verified').length;return `<div class="bar-row"><span>${v.label}${v.sensitive?' '+IC.lock:''}</span><div class="track" role="img" aria-label="${n} complaints, ${cl} closed"><div class="fill" style="width:${n/max*100}%"></div></div><span class="mono small">${n}</span></div>`}).join('')}</div>
+   <p class="small muted" style="margin-top:12px">Restricted categories show counts only. No text, names or locations.</p></div>
+  <div class="card"><h2>By status</h2><div class="stack-bar" role="img" aria-label="Status distribution">${STEPS.map(s=>{const n=cases.filter(c=>c.status===s).length;return n?`<div style="flex:${n};background:var(${colors[s]})" title="${s}: ${n}"></div>`:''}).join('')}</div>
+   <div class="legend">${STEPS.map(s=>`<span><span class="chip ${cls(s)}">${s} ${cases.filter(c=>c.status===s).length}</span></span>`).join('')}</div></div></div></div>`;
+}
+function routingHTML(){
+  const rows=Object.entries(CATS).map(([k,v])=>`<tr><td><b>${v.label}</b></td><td>${v.sensitive?`${IC.lock} ${esc(TEAMS[v.team])}`:`<label class="sr" for="rt-${k}">Handled by</label><select id="rt-${k}" data-chg="route" data-cat="${k}" style="width:auto">${['Maintenance','Warden'].map(t=>`<option value="${t}" ${ROUTING[k]===t?'selected':''}>${TEAMS[t]}</option>`).join('')}</select>`}</td><td class="small">${v.sensitive?'Locked. Authorised committee only.':'Applies to new complaints.'}</td></tr>`).join('');
+  return `<div class="pagehead"><div><h1>Routing and access</h1><p>Set where routine complaints go and who can sign in.</p></div></div>
+  <div class="stack"><div class="card"><h2>Routing rules</h2><div class="tablewrap"><table><thead><tr><th>Category</th><th>Handled by</th><th>Notes</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+  <div class="card"><h2>Accounts</h2><div class="tablewrap"><table><thead><tr><th>Name</th><th>Role</th><th>Team</th><th>Access</th></tr></thead><tbody>${USERS.map(x=>`<tr><td>${esc(x.name)}</td><td>${ROLE[x.role]}</td><td>${x.dept?esc(TEAMS[x.dept]):'—'}</td><td><label class="switch"><input type="checkbox" data-chg="access" data-id="${x.id}" ${x.on?'checked':''} ${x.id===U().id?'disabled':''}> ${x.on?'Active':'Suspended'}</label></td></tr>`).join('')}</tbody></table></div></div></div>`;
+}
+function auditHTML(){
+  return `<div class="pagehead"><div><h1>Audit log</h1><p>Status changes and refused access attempts. Case contents never appear here.</p></div></div>
+  <div class="card"><div class="tablewrap"><table><thead><tr><th>Time</th><th>Actor</th><th>Event</th><th>Case</th></tr></thead><tbody>${audit.slice(0,60).map(a=>`<tr><td class="small" style="white-space:nowrap">${fmt(a.ts)}</td><td>${esc(a.actor)}</td><td>${esc(a.event)}</td><td class="mono small">${esc(a.caseId)}</td></tr>`).join('')}</tbody></table></div></div>`;
+}
+
+function specHTML(){
+  const R=[['FR-01','Sign in with a role','Pick a demo account. Tabs, queues and pages change with the role.'],
+  ['FR-02','Day scholar or hosteller','Toggle on the complaint form. Hostel category and locations follow it.'],
+  ['FR-03','Validated form, unique ID','Submit with empty fields, then complete it to receive an ID.'],
+  ['FR-04','Routine routing','General goes to Maintenance, hostel to the Warden. Admins can reassign.'],
+  ['FR-05','Faculty grievances','Committee only. Type "Nair" as the faculty member concerned to exclude that member.'],
+  ['FR-06','Anti-ragging','Committee only, with an urgent flag for human review.'],
+  ['FR-07','Tracking without details','Students see status and team. Restricted notes stay hidden.'],
+  ['FR-08','Update and verify','Official starts and resolves. Student closes or reopens.'],
+  ['FR-09','Audit history','History on each case and the admin audit log. Try opening an ID that is not yours.'],
+  ['FR-10','Aggregate admin view','Overview shows counts only.']];
+  return `<div class="overlay" data-act="specclose"><div class="sheet" role="dialog" aria-modal="true" aria-label="Requirements coverage"><div style="display:flex;justify-content:space-between;gap:12px;margin-bottom:8px"><h2>Requirements coverage</h2><button class="btn" data-act="specclose">Close</button></div>
+  <p class="small muted" style="margin-bottom:12px">Where each functional requirement from the CampusCare SRS can be tried in this prototype.</p>
+  <div class="tablewrap"><table><thead><tr><th>ID</th><th>Requirement</th><th>Try it</th></tr></thead><tbody>${R.map(r=>`<tr><td class="mono small">${r[0]}</td><td><b>${r[1]}</b></td><td class="small">${r[2]}</td></tr>`).join('')}</tbody></table></div>
+  <p class="small muted" style="margin-top:12px">Not built: real authentication, database storage, file upload and outbound notifications. The manual lists these for the full system.</p></div></div>`;
+}
+
+/* ---------- render + events ---------- */
+function render(){
+  const u=U();let html;
+  if(!u)html=loginHTML();
+  else{
+    const v=S.view;let inner;
+    if(v==='new'&&u.role==='student')inner=newHTML();
+    else if(v==='done'&&u.role==='student')inner=doneHTML();
+    else if(v==='case')inner=caseView();
+    else if(v==='routing'&&u.role==='admin')inner=routingHTML();
+    else if(v==='audit'&&u.role==='admin')inner=auditHTML();
+    else inner=u.role==='student'?studentHome():u.role==='admin'?adminHome():queueHome();
+    html=shell(inner);
+  }
+  $('#app').innerHTML=html;
+  $('#layer').innerHTML=(S.spec?specHTML():'')+(S.toast?`<div class="toast ${S.toast.err?'err':''}" role="status">${esc(S.toast.msg)}</div>`:'');
+  if(u&&S.view==='new'&&u.role==='student')syncForm();
+}
+const A={
+  login(el){const u=USERS.find(x=>x.id===el.dataset.id);if(!u||!u.on)return;S.user=u;S.filter='all';log('Signed in',null,u);go('home')},
+  logout(){S.user=null;S.showNotes=false;render();window.scrollTo(0,0)},
+  go(el){go(el.dataset.view)},
+  open(el){go('case',{caseId:el.dataset.id})},
+  notes(){S.showNotes=!S.showNotes;if(S.showNotes)notes.filter(n=>n.userId===U().id).forEach(n=>{n.read=n.read});render()},
+  opennote(el){const n=notes.find(x=>x.id==el.dataset.nid);if(n)n.read=true;const c=byId(el.dataset.id);if(c&&canView(U(),c))go('case',{caseId:c.id});else{S.showNotes=false;render()}},
+  filter(el){S.filter=el.dataset.f;render()},
+  status(el){const c=byId(S.caseId),n=$('#note');act(c,el.dataset.to,n?n.value:'')},
+  reviewed(){const c=byId(S.caseId);c.urgent=false;log('Urgent flag cleared after human review',c.id);toast('Marked as reviewed by '+U().name+'.')},
+  spec(){S.spec=true;render()},
+  specclose(el,e){if(e.target===el||el.tagName==='BUTTON'){S.spec=false;render()}},
+  reset(){seed();ROUTING=JSON.parse(ROUTING0);S.user=null;S.view='home';render();toast('Demo data reset.')}
+};
+document.addEventListener('click',e=>{
+  if(S.showNotes&&!e.target.closest('[data-act="notes"],.notes')){S.showNotes=false;render()}
+  const el=e.target.closest('[data-act]');if(el&&A[el.dataset.act])A[el.dataset.act](el,e);
+});
+document.addEventListener('submit',e=>{
+  e.preventDefault();const f=e.target;
+  if(f.id==='newForm')submitForm();
+  if(f.id==='lookup'){
+    const id=f.querySelector('input').value.trim().toUpperCase(),c=byId(id);
+    if(c&&canView(U(),c))go('case',{caseId:c.id});
+    else{log('Refused case lookup',id||'(blank)');toast('No access to that ID, or it does not exist. This attempt was logged.',true)}
+  }
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.closest('#newForm')){
+    syncForm();
+    if(t.name==='ev'){const n=[...t.files].map(x=>x.name);$('#evl').textContent=n.length?'Selected: '+n.slice(0,3).join(', ')+' (names only, not uploaded in this prototype)':'Photos or PDFs. Stored privately and visible only to the people handling the case.'}
+    return;
+  }
+  if(t.dataset.chg==='route'){ROUTING[t.dataset.cat]=t.value;log('Routing rule changed: '+CATS[t.dataset.cat].label+' → '+TEAMS[t.value]);toast('Rule saved. New '+CATS[t.dataset.cat].label.toLowerCase()+' complaints go to the '+TEAMS[t.value]+'.')}
+  if(t.dataset.chg==='access'){const x=USERS.find(u=>u.id===t.dataset.id);x.on=t.checked;log('Account '+(x.on?'reactivated':'suspended')+': '+x.name);render()}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.spec){S.spec=false;render()}});
+seed();render();
+</script>
